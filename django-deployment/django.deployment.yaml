@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: django-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: django
+  template:
+    metadata:
+      labels:
+        app: django
+    spec:
+      containers:
+        - name: django
+          image: anand1045/djangodeploy:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: MYSQL_DATABASE
+              value: "djangodeploy"
+            - name: MYSQL_USER
+              value: "djangodeploy"
+            - name: MYSQL_PASSWORD
+              value: "djangodeploy"
+            - name: DB_HOST
+              value: "mysql-service"   # Kubernetes service name
+            - name: DB_PORT
+              value: "3306"
+          resources:
+            requests:
+              memory: "100Mi"
+              cpu: "100m"
+            limits:
+              memory: "100Mi"
+              cpu: "120m"

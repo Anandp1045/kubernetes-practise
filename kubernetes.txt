@@ -1,0 +1,185 @@
+Installation
+=================
+
+Firewalls
+==========
+
+Master Node Ports
+
+TCP	Inbound	6443	Kubernetes API server	All
+TCP	Inbound	2379-2380	etcd server client API	kube-apiserver, etcd
+TCP	Inbound	10250	Kubelet API	Self, Control plane
+TCP	Inbound	10259	kube-scheduler	Self
+TCP	Inbound	10257	kube-controller-manager	Self
+TCp Inboud SSH
+
+Worker Node Ports
+
+TCP	Inbound	10250	Kubelet API	Self, Control plane
+TCP	Inbound	10256	kube-proxy	Self, Load balancers
+TCP	Inbound	30000-32767	NodePort Services†	All
+UDP	Inbound	30000-32767	NodePort Services†	All
+TCp Inboud SSH
+
+Kubernetes Setup guide (kubeadm)
+========================
+    https://medium.com/@subhampradhan966/kubeadm-setup-for-ubuntu-24-04-lts-f6a5fc67f0df
+
+
+============
+Components
+============
+
+1. Control Plane
+    i. kube-apiserver ->The kube-API server helps users and other components communicate with the cluster easily (like http, kubectl)
+    ii. etcd -> etcd is a useful tool for storing key-value data in a distributed approach
+    iii. kube-scheduler -> When deploying a pod in a Kubernetes cluster, the kube-scheduler identifies the best worker node that satisfies the pod requirements, such as CPU, memory, and affinity
+    iv. kube-controller-manager -> The kube-controller-manager handles different controllers that help create replicas of containers and ensure the cluster stays in the desired state.
+    v. cloud-controller-manager  -> When deploying Kubernetes in cloud environments, it’s essential to bridge Cloud Platform APIs and the Kubernetes cluster. 
+
+2. Worker Node
+    i. kubelet -> The kubelet is an essential component that runs on every node in the Kubernetes cluster. It acts as an agent responsible for registering worker nodes with the API server and working with the podSpec primarily from the API server.
+    ii. kube-proxy -> To understand Kube-proxy, you must know about Kubernetes Service and Endpoint objects. Service objects expose pods to traffic, and Endpoint objects contain pod IP addresses and ports. Kube-proxy is a component that implements Services for pods.
+    iii. Container runtime -> to run a containers need a runtime like docker, containerd, podman
+
+
+Day 1–2 → Pod + Deployment
+Day 3 → Service types
+Day 4 → ConfigMap + Secret
+Day 5 → Volumes
+Day 6 → PVC
+Day 7 → StatefulSet
+Day 8 → Ingress
+Day 9 → Resource limits + HPA
+Day 10 → Deploy FastAPI or Django app
+
+=========================
+VOLUMES
+=========================
+
+Need to work out
+
+
+
+
+======================
+SCHEDULING
+======================
+
+    ******  NodeSelector / Affinity → Pod chooses node
+
+    ******   Taints / Tolerations → Node rejects pods
+
+1. NodeSelector
+
+    it is used to select the node by the pod with exact match
+
+    syntax-
+        - nodeSelector:
+            label (key) : value
+
+2. NodeAffinity
+
+    it is a advanced version of nodeSelector. Where here we an make conditions based selection
+
+    1. Preffered
+
+        it a option that dont want exact match . If there is no exact match means it shedule the pod to some other nodes
+        syntax-
+            preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 1
+              preference:
+                matchExpressions:
+                  - key: env
+                    operator: In
+                    values:
+                      - worker
+    
+    2. required
+
+        it looks same as Preffered but it work as a nodeSelector. If no matched labels means it wont schedule pods. Orelse the pod should be in pending
+
+        requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+                - matchExpressions:
+                    - key: disktype
+                    operator: In
+                    values:
+                        - ssd
+
+====================
+operators used
+====================
+
+Operator	    Needs values?	        Purpose
+In	            ✅ Yes	            Must match value
+NotIn	        ✅ Yes	            Must NOT match value
+Exists	        ❌ No	            Label key must exist
+DoesNotExist	❌ No	        Label key must not exist
+Gt	            ✅ Yes (1)	        Greater than
+Lt	            ✅ Yes (1)	        Less than
+
+==============================
+Taints And Tolerations
+==============================
+
+
+1. Taints
+    - taint can be added to the node by using the command like
+
+        kubectl taint nodes <node> key=value:effect -> node level
+
+        tolerations: -> pod level
+        - key: "cpu"
+            operator: "Equal"
+            value: "high"
+            effect: "NoExecute"
+            tolerationSeconds: 60 waiting seconds
+
+
+        effects:
+            1. NoSchedule
+
+                - New pods will NOT be scheduled on this node
+                unless they have matching toleration
+            
+            2. PreferNoSchedule
+
+                - Scheduler tries to avoid scheduling pods here,
+                    but it’s not strict
+            3. NoExecute
+                - New pods → Not scheduled
+                - Existing pods → EVICTED (removed)
+
+
+=============================================
+Probes
+=============================================
+
+types:
+    1. livesness -> if there is stuck means it will restart the containers
+    2. Readiness -> if it success means only allow to send traffic to the pods
+    3. Startup -> if this fails means both livesness and Readiness will get disabled
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

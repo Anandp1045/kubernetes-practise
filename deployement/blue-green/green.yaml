@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-green
+spec:
+  replicas: 9
+  selector:
+    matchLabels:
+      app: nginx
+      version: green
+  template:
+    metadata:
+      labels:
+        app: nginx
+        version: green
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: green-html
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: green-html
+        configMap:
+          name: green-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: green-config
+data:
+  index.html: |
+    <html>
+    <body style="background-color:green; text-align:center;">
+      <h1 style="color:white;">GREEN VERSION</h1>
+    </body>
+    </html>

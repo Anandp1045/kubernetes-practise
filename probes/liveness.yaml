@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: liveness-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: liveness-demo
+  template:
+    metadata:
+      labels:
+        app: liveness-demo
+    spec:
+      containers:
+      - name: app
+        image: anand1045/probesapi:latest
+        ports:
+        - containerPort: 8000
+
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          failureThreshold: 6
+          periodSeconds: 10
+
+        # 🟢 LIVENESS PROBE
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          failureThreshold: 3
+
+        # 🟡 READINESS PROBE
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          failureThreshold: 2
